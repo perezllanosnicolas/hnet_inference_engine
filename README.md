@@ -84,6 +84,26 @@ curl -s http://127.0.0.1:8000/generate -H 'Content-Type: application/json' \
 
 Los resultados de los benchmarks se guardan en `results/` en formato JSON junto con la descripción del entorno (GPU, versiones y commit). Las figuras de esta documentación se regeneran con `scripts/generar_figuras.py`.
 
+### Evaluación automatizada (velocidad, espacio y calidad)
+
+Las tres métricas de evaluación son la velocidad de decodificación, el espacio (memoria realmente utilizada y memoria reservada) y la calidad de la salida, medida como pass@1 en generación de código (HumanEval y MBPP). La batería completa y la frontera de Pareto de las implementaciones se reproducen con un solo comando:
+
+```bash
+scripts/ejecutar_suite.sh portatil          # o: dgx
+scripts/ejecutar_suite.sh dgx velocidad memoria   # solo algunas etapas
+```
+
+Los perfiles (`configs/benchmarks/perfil_*.env`) fijan modelos, longitudes, repeticiones y semilla; el procedimiento es idéntico en cualquier máquina. Las salidas quedan en `results/suite_<perfil>_<fecha>/`. Los pasos pueden ejecutarse por separado:
+
+```bash
+.venv/bin/python scripts/descargar_datasets.py
+.venv/bin/python scripts/eval_quality.py --models hnet_1stage_L Qwen2.5-0.5B --limit 20
+.venv/bin/python scripts/pareto.py --throughput results/throughput_*.json \
+  --memoria results/memory_peak_*.json --calidad results/quality_*.json
+```
+
+`eval_quality.py` ejecuta el código generado en un subproceso con límites de tiempo y de memoria; se recomienda usarlo solo en el entorno de desarrollo. `pareto.py` produce `pareto.json`, `pareto.csv`, la tabla `pareto_tabla.tex` para la memoria y un diagrama por cada par de objetivos.
+
 ### Resultados de la v1 (RTX 4060 Laptop, 8 GB, bf16, batch = 1, voraz)
 
 Velocidad de decodificación (mediana de 5 repeticiones, 256 bytes generados):
@@ -105,8 +125,10 @@ src/models/wrappers/            interfaz común (base.py) y envoltorios de H-Net
 src/models/architectures/hnet/  código de H-Net (goombalab/hnet) con correcciones mínimas
 src/models/architectures/hnet_compat.py  adaptadores de compatibilidad de versiones
 src/utils/metrics.py            utilidades de medición reproducible
-scripts/                        benchmarks, generación de figuras y prueba de humo de la arquitectura
+scripts/                        benchmarks, calidad, frontera de Pareto, suite automatizada y prueba de humo
 docs/figuras/                   figuras SVG de los resultados de la v1
+diario/                         diario de intentos (también los descartados)
+memoria/                        memoria del TFG en LaTeX (plantilla ETSII, para Overleaf)
 configs/                        configuraciones de H-Net y texto de referencia de los benchmarks
 tests/                          pruebas unitarias y de coherencia
 ```

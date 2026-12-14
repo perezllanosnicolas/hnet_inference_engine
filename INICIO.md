@@ -178,6 +178,8 @@ Los benchmarks deben ejecutarse con la GPU sin otra carga (cerrar navegadores y 
   --throughput results/throughput_<fecha>.json --memoria results/memory_peak_<fecha>.json
 ```
 
+Alternativamente, `scripts/ejecutar_suite.sh <perfil>` (`portatil` o `dgx`) ejecuta toda la batería con parámetros fijos, incluida la calidad en código (pass@1 en HumanEval y MBPP) y la frontera de Pareto de velocidad, espacio y calidad. Los perfiles están en `configs/benchmarks/perfil_*.env`.
+
 Cada JSON incluye el entorno (GPU, driver, versiones y commit), de modo que los resultados de varios equipos sean comparables. Para aportar resultados de otro equipo basta con enviar los archivos de `results/`. Las cifras absolutas dependen de la GPU y, en la decodificación de H-Net, también de la CPU (ver sección 8).
 
 ### 5.6 Problemas frecuentes
@@ -249,6 +251,8 @@ El TTFT crece con la longitud del prompt en todos los modelos; con 1 KB es de 12
 | H-Net 2 etapas (L) | 1689 | 1818 | 1967 | 2610 |
 | Qwen2.5-0.5B | 951 | 962 | 970 | 1005 |
 | Qwen2.5-1.5B | 2945 | 2959 | 2975 | 3043 |
+
+Se distinguen dos cifras: la memoria realmente utilizada por tensores (`max_memory_allocated`, métrica principal) y la memoria reservada por el proceso (`max_memory_reserved`). Desde la actualización de noviembre, cada medición añade la memoria reservada no utilizada (`peak_reserved_unused_mib`) y la fracción de uso (`peak_utilization`); las cifras de la tabla anterior son de memoria utilizada y no incluyen estos campos, que aparecen al repetir la medición.
 
 El pico de H-Net crece con el prompt porque `allocate_inference_cache` reserva caché KV para la longitud máxima en todas las etapas (unos 576 MiB de estado con 4 KB en `hnet_1stage_L`), mientras que Qwen usa atención con GQA y su caché es mucho menor. Con las tablas RoPE de Qwen recortadas (decisión 005), los buffers de Qwen-0.5B pasan de 192 MiB a 0,07 MiB y los de Qwen-1.5B de 1792 MiB a 0,13 MiB.
 
