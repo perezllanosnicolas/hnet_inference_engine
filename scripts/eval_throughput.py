@@ -34,7 +34,7 @@ if ROOT not in sys.path:
 from src.models.wrappers.base import GenerationConfig  # noqa: E402
 from src.utils import metrics  # noqa: E402
 
-DEFAULT_MODELS = ["hnet_1stage_L", "hnet_2stage_L", "Qwen2.5-0.5B", "Qwen2.5-1.5B"]
+DEFAULT_MODELS = ["hnet_1stage_L", "hnet_2stage_L", "hnet_2stage_XL_code", "Qwen2.5-0.5B", "Qwen2.5-1.5B"]
 
 
 def parse_args() -> argparse.Namespace:

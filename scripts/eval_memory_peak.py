@@ -37,7 +37,7 @@ if ROOT not in sys.path:
 from src.models.wrappers.base import GenerationConfig  # noqa: E402
 from src.utils import metrics  # noqa: E402
 
-DEFAULT_MODELS = ["hnet_1stage_L", "hnet_2stage_L", "Qwen2.5-0.5B", "Qwen2.5-1.5B"]
+DEFAULT_MODELS = ["hnet_1stage_L", "hnet_2stage_L", "hnet_2stage_XL_code", "Qwen2.5-0.5B", "Qwen2.5-1.5B"]
 
 
 def parse_args() -> argparse.Namespace:
@@ -100,7 +100,7 @@ def measure_phases(wrapper, prompt: str, config: GenerationConfig, device: str) 
 
 def print_summary(models: list[dict]) -> None:
     headers = ["modelo", "carga MiB", "parám. MiB", "buffers MiB", "prompt B", "gen. B", "estado MiB",
-               "pico prefill MiB", "pico gen. MiB", "+ sobre carga", "reservada MiB"]
+               "pico prefill MiB", "pico gen. MiB", "+ sobre carga", "reservada MiB", "uso/reserva"]
     rows = []
     for model in models:
         for entry in model["configs"]:
@@ -116,9 +116,11 @@ def print_summary(models: list[dict]) -> None:
                 f"{entry['generate']['peak_allocated_mib']:.0f}",
                 f"{entry['generate']['peak_allocated_delta_mib']:.1f}",
                 f"{entry['generate']['peak_reserved_mib']:.0f}",
+                f"{entry['generate']['peak_utilization']:.1%}",
             ])
     print(metrics.format_table(headers, rows))
-    print("Métrica principal: max_memory_allocated; 'reservada' es max_memory_reserved.")
+    print("Métrica principal: max_memory_allocated (memoria realmente utilizada por tensores).")
+    print("'reservada' es max_memory_reserved; 'uso/reserva' es la fracción de la reservada que se utiliza.")
     print("'carga' es la memoria retenida tras cargar el modelo (parámetros + buffers).")
 
 

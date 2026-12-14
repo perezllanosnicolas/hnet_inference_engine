@@ -257,7 +257,14 @@ class PeakMemory:
             "peak_reserved": self.peak_reserved,
             "peak_reserved_delta": self.peak_reserved - self.base_reserved,
         }
-        return {f"{k}_mib": round(v / MIB, 2) for k, v in values.items()}
+        resultado = {f"{k}_mib": round(v / MIB, 2) for k, v in values.items()}
+        # Memoria retenida por el allocator y no ocupada por tensores en el pico
+        # (fragmentación y bloques en caché), y fracción de la reservada que se utiliza
+        resultado["peak_reserved_unused_mib"] = round((self.peak_reserved - self.peak_allocated) / MIB, 2)
+        resultado["peak_utilization"] = (
+            round(self.peak_allocated / self.peak_reserved, 4) if self.peak_reserved else None
+        )
+        return resultado
 
 
 # ----------------------------------------------------------------------
