@@ -14,6 +14,7 @@ Cada entrada indica la hipótesis, lo realizado, el resultado medido y el desenl
 | [004](004-cuda-graphs-decodificacion-hnet.md) | 2026-10-18 | CUDA graphs en la decodificación de H-Net | Pendiente |
 | [005](005-batching-hnet.md) | 2026-10-18 | Batching con `step()` limitado a batch = 1 | Pendiente |
 | [006](006-hnet-codigo-y-paradas-mbpp.md) | 2026-12-14 | Checkpoint de H-Net para código y paradas de MBPP por conjunto | Adoptado |
+| [007](007-memoria-uso-frente-a-reserva.md) | 2026-12-14 | Memoria utilizada frente a reservada | Adoptado |
 
 ## Plantilla
 
